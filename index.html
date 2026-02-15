@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>always yours</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --soft-pink: #fce4ec;
+            --deep-pink: #ff4d6d;
+            --accent-red: #c9184a;
+            --white: #ffffff;
+            --text-main: #590d22;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--soft-pink);
+            font-family: 'Lora', serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ----- overlay / start button ----- */
+        #overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--soft-pink);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #start-button {
+            padding: 18px 35px;
+            font-size: 1.2rem;
+            background: var(--deep-pink);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Playfair Display', serif;
+            box-shadow: 0 10px 20px rgba(201, 24, 74, 0.2);
+            transition: transform 0.2s ease;
+        }
+        #start-button:hover { transform: scale(1.02); }
+
+        /* ----- lock screen (PIN) ----- */
+        #lock-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(252, 228, 236, 0.98);
+            z-index: 1500;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 12px 30px rgba(201, 24, 74, 0.15);
+            border: 1px solid var(--soft-pink);
+        }
+
+        #pin-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.8rem;
+            text-align: center;
+            letter-spacing: 8px;
+            border: 2px solid var(--soft-pink);
+            border-radius: 12px;
+            margin: 20px 0;
+            color: var(--accent-red);
+            outline: none;
+        }
+        #pin-input:focus { border-color: var(--deep-pink); }
+
+        #unlock-btn {
+            background: var(--deep-pink);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* ----- ENVELOPE ----- */
+        .envelope-wrapper {
+            position: relative;
+            width: 420px;
+            height: 280px;
+            cursor: pointer;
+            z-index: 20;
+            margin: 0 auto; 
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: var(--deep-pink);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Envelope Folds */
+        .envelope::before {
+            content: ""; 
+            position: absolute; 
+            z-index: 3;
+            border-top: 140px solid transparent; 
+            border-right: 210px solid var(--deep-pink);
+            border-bottom: 140px solid var(--deep-pink); 
+            border-left: 210px solid var(--accent-red);
+        }
+
+        .envelope::after {
+            content: ""; 
+            position: absolute; 
+            z-index: 3;
+            border-top: 140px solid transparent; 
+            border-right: 210px solid var(--accent-red);
+            border-bottom: 140px solid var(--accent-red); 
+            border-left: 210px solid transparent;
+        }
+
+        /* Envelope Flap */
+        .flap {
+            position: absolute; 
+            top: 0; 
+            left: 0;
+            border-left: 210px solid transparent; 
+            border-right: 210px solid transparent;
+            border-top: 160px solid var(--accent-red);
+            transform-origin: top; 
+            transition: transform 0.6s 0.4s; 
+            z-index: 5;
+        }
+
+        /* ----- LETTER – Perfectly Centered ----- */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            /* Dynamic centering logic */
+            left: 50%;
+            transform: translateX(-50%);
+            
+            width: 380px;               
+            height: 240px;
+            background: var(--white);
+            padding: 25px 25px 20px 25px;
+            transition: 0.6s 0s; 
+            z-index: 2;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .letter h2 { 
+            font-family: 'Playfair Display'; 
+            color: var(--accent-red); 
+            margin-bottom: 15px; 
+            font-size: 1.4rem;
+            text-align: center;   
+            letter-spacing: 0.5px;
+        }
+
+        /* Scrollable Message */
+        .message-scroll {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 8px;
+            text-align: left;       
+            scrollbar-width: thin;
+            scrollbar-color: var(--deep-pink) var(--soft-pink);
+        }
+
+        .message-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .message-scroll::-webkit-scrollbar-track {
+            background: var(--soft-pink);
+            border-radius: 8px;
+        }
+        .message-scroll::-webkit-scrollbar-thumb {
+            background: var(--deep-pink);
+            border-radius: 10px;
+        }
+
+        .message-scroll p {
+            font-size: 0.96rem;
+            color: var(--text-main);
+            line-height: 1.7;
+            margin-bottom: 0.8rem;
+        }
+
+        .signature {
+            font-weight: 600; 
+            color: var(--accent-red); 
+            float: right;
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* ----- Open Animation ----- */
+        .envelope-wrapper.open .flap { 
+            transform: rotateX(180deg); 
+            z-index: 1; 
+            transition: 0.6s 0s; 
+        }
+
+        /* Combined centering (X) and sliding up (Y) */
+        /* Updated: TranslateY is now -50px instead of -220px to keep it vertically centered on the envelope */
+        .envelope-wrapper.open .letter { 
+            transform: translateX(-50%) translateY(-50px); 
+            z-index: 4; 
+            height: 400px; 
+            transition: 0.6s 0.4s; 
+        }
+
+        /* ----- Floating Hearts ----- */
+        .heart-bg {
+            position: absolute;
+            bottom: -50px;
+            color: rgba(255, 77, 109, 0.3);
+            animation: floatUp linear infinite;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        #error-msg {
+            color: red; 
+            display: none; 
+            margin-top: 10px; 
+            font-size: 0.8rem;
+        }
+
+        #hearts-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .envelope-wrapper { z-index: 15; }
+
+        .signature {
+            font-weight: 600; 
+            color: var(--accent-red); 
+            float: right;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .message-scroll p:last-of-type {
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- hearts container (background) -->
+    <div id="hearts-container"></div>
+
+    <!-- start overlay -->
+    <div id="overlay">
+        <button id="start-button">Open Secret Letter ❤️</button>
+    </div>
+
+    <!-- pin lock screen -->
+    <div id="lock-screen">
+        <div class="auth-card">
+            <h3 style="color:var(--accent-red); font-family: 'Playfair Display';">safety check</h3>
+            <p style="margin-top:10px; font-size: 0.9rem;">enter our monthsary pin</p>
+            <input type="password" id="pin-input" maxlength="4" placeholder="****" inputmode="numeric">
+            <button id="unlock-btn">unlock message</button>
+            <p id="error-msg">wrong pin, try again my love</p>
+        </div>
+    </div>
+
+    <!-- music -->
+   <audio id="bgMusic" loop>
+    <source src="beabadoobee - Glue Song (Official Music Video).mp3" type="audio/mpeg">
+</audio>
+
+    <!-- ENVELOPE -->
+    <div class="envelope-wrapper" id="envBody">
+        <div class="flap"></div>
+        <div class="envelope"></div>
+        <div class="letter">
+            <h2>Happy Valentine’s Day, my bossing.</h2>
+            <div class="message-scroll">
+                <p>
+                  I just want you to know how grateful I am to have you in my life. I’m truly thankful for you. Thank you for your patience, for standing by me, and for always doing your best for us. Having you in my life makes everything feel happier and calmer.
+
+                </p>
+                <p>
+                   I’m also grateful, boss, for all the little things you do each day. They mean more to me than you know. You make me feel appreciated, cherished, and deeply loved in ways that words can’t fully explain, and I’m so thankful for that.
+
+                <p>
+                   I’m sorry for the times when I wasn’t able to give back the same energy to you and for the times we had misunderstandings. I’m really sorry and always remember boss na I will always be your biggest supporter and will be there for you anytime. You can lean on me whenever you feel tired. I will always be your safe space when you feel like the world is against you and weighing you down. I will stay, even when you feel like everyone else is leaving.
+                </p>
+                <p>Whatever happens, just remember that I’m always here and I will always be here. No matter how cruel the world may be, you’ll always have me. We will always find a way to conquer the challenges that life throws at us Us against the world jod LETS GO so mao rani akong ma say Hehe Thank you sa tanan bossing I love youu sososososo muchh happy valentines day mwahmwahh happy day dapat</p>
+                <p style="text-align: right; margin-top: 12px;">
+                    <span class="signature">urs truly <3 </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const CORRECT_PIN = "1229";   // <-- your special pin
+
+            const startBtn = document.getElementById('start-button');
+            const lockScreen = document.getElementById('lock-screen');
+            const envWrapper = document.getElementById('envBody');
+            const pinInput = document.getElementById('pin-input');
+            const unlockBtn = document.getElementById('unlock-btn');
+            const errorMsg = document.getElementById('error-msg');
+            const music = document.getElementById('bgMusic');
+            const overlay = document.getElementById('overlay');
+
+            function hideError() {
+                errorMsg.style.display = 'none';
+            }
+
+            // start: remove overlay, play music, start hearts
+            startBtn.addEventListener('click', () => {
+                overlay.style.display = 'none';
+                music.play().catch(() => {});
+                setInterval(createHeart, 300);
+            });
+
+            // envelope click
+            envWrapper.addEventListener('click', (e) => {
+                // If it's already open, clicking closes it (optional behavior)
+                // If you prefer it stays open, remove the 'if' block
+                if (envWrapper.classList.contains('open')) {
+                    envWrapper.classList.remove('open'); 
+                } else {
+                    lockScreen.style.display = 'flex';
+                    pinInput.focus();
+                    hideError();
+                }
+            });
+
+            // unlock button
+            unlockBtn.addEventListener('click', () => {
+                if (pinInput.value === CORRECT_PIN) {
+                    lockScreen.style.display = 'none';
+                    envWrapper.classList.add('open');
+                    pinInput.value = '';
+                    hideError();
+                } else {
+                    errorMsg.style.display = 'block';
+                    pinInput.value = '';
+                    pinInput.focus();
+                }
+            });
+
+            // Enter key on pin
+            pinInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    unlockBtn.click();
+                }
+            });
+
+            // click backdrop to close lock screen
+            lockScreen.addEventListener('click', (e) => {
+                if (e.target === lockScreen) {
+                    lockScreen.style.display = 'none';
+                    pinInput.value = '';
+                    hideError();
+                }
+            });
+
+            // hearts
+            function createHeart() {
+                const container = document.getElementById('hearts-container');
+                const heart = document.createElement('div');
+                heart.classList.add('heart-bg');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+                heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 6000);
+            }
+
+            pinInput.addEventListener('input', hideError);
+        })();
+    </script>
+</body>
+</html>
